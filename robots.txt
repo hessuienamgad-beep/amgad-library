@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://amgad-library.surge.sh/sitemap.xml

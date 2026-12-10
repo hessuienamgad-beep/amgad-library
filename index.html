@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#070d0c" />
+<title>Amgad Library</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="app.css" />
+<script>
+/* الوضع الافتراضي داكن — يتحدد قبل الرسم عشان مفيش وميض أبيض */
+try {
+  var raw = localStorage.getItem('amgad.v13');
+  var st = raw ? JSON.parse(raw) : null;
+  var th = (st && st.settings && st.settings.theme) || 'dark';
+  document.documentElement.setAttribute('data-theme', th === 'light' ? 'light' : 'dark');
+} catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
+</script>
+<script defer src="firebase-app-compat.js"></script>
+<script defer src="firebase-auth-compat.js"></script>
+<script defer src="firebase-database-compat.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
