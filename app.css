@@ -363,10 +363,6 @@ main.screen-in{animation:screenIn .18s ease-out}
 
 /* الزرار الأساسي ثابت تحت زي المواقع الكبيرة، والصف بيلف على الشاشات العريضة */
 .gate .authfoot{position:sticky;bottom:0;display:flex;flex-direction:column;gap:8px;padding:8px 0 2px;background:linear-gradient(to top,var(--surface) 72%,rgba(0,0,0,0))}
-@media (min-width:640px){
-  .gate .card.authgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;align-items:start}
-  .gate .card.authgrid .photo-row,.gate .card.authgrid .authfoot{grid-column:1 / -1}
-}
 @media (max-width:480px){
   .gate{padding:10px 10px;gap:10px}
   .gate .logo{width:44px;height:44px;border-radius:14px;font-size:18px}
@@ -407,6 +403,20 @@ main.screen-in{animation:screenIn .18s ease-out}
   .gate .field{gap:3px}
 }
 
+/* شاشات قصيرة (لابتوب ١٣٦٦×٧٦٨): نفس المحتوى بمسافات أضيق عشان الفورم يدخل في الشاشة */
+@media (max-height:820px) and (min-width:481px){
+  .gate{padding:8px 12px}
+  .gate .card{padding:10px 12px}
+  .gate .card.stack{gap:6px}
+  .gate .photo-row .pv{width:44px;height:44px;border-radius:13px;font-size:17px}
+  .gate .authfoot{padding:4px 0 0;gap:6px}
+  .gate .field{gap:3px}
+  .gate input.big-in{min-height:40px}
+  .gate .btn{min-height:40px}
+  .gate .small{line-height:1.35}
+  .gate .tiny{line-height:1.3}
+}
+
 /* ===== طبقة الشكل العام: مسافات منتظمة، كروت موحّدة، أزرار باينة إنها أزرار ===== */
 .card{border-radius:16px;box-shadow:0 1px 2px rgba(16,26,23,.05),0 6px 18px rgba(16,26,23,.06)}
 html[data-theme="dark"] .card{box-shadow:0 1px 2px rgba(0,0,0,.55),0 10px 26px rgba(0,0,0,.35)}
@@ -429,3 +439,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .quick button:last-child:nth-child(odd){grid-column:1 / -1}
 .stack{gap:10px}
 .section-title{margin:6px 0 2px}
+
+/* البريد الطويل: الحقل نفسه بيصغّر خطه شوية عشان القيمة كلها تبان */
+.gate input.ltr.shrink{font-size:12.5px;letter-spacing:-.1px;padding:0 6px}
+/* أكورديون الإعدادات */
+.acc{border-top:1px solid var(--line);padding-top:4px}
+.acc:first-child{border-top:0;padding-top:0}
+.acc summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;font-weight:700;color:var(--ink-2);font-size:15px}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:'▾';font-size:13px;color:var(--ink-3);transition:transform .18s ease}
+.acc[open] summary::after{transform:rotate(180deg)}
+.acc-body{padding-top:8px}
