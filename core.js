@@ -745,41 +745,12 @@ function renderBody() {
     main.classList.add('screen-in');
     setTimeout(() => { try { main.classList.remove('screen-in'); } catch (e) {} }, 400);
   }
-  try { if (AL.S.screen === 'settings') accordionize(); } catch (e) {}
   if (AL.after[AL.S.screen]) { try { AL.after[AL.S.screen](); } catch (e) {} }
   if (AL.focus) {
     const el = document.getElementById(AL.focus);
     if (el) { el.focus(); if (el.setSelectionRange && el.value) { const n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) {} } }
     AL.focus = '';
   }
-}
-
-/* ---------- أكورديون الإعدادات: كل قسم بعنوانه، يتفتح لما يتلمس ---------- */
-const ACC_OPEN = {};
-function accordionize() {
-  const main = document.getElementById('main');
-  if (!main) return;
-  [...main.children].forEach((card) => {
-    if (!card.classList || !card.classList.contains('card')) return;
-    const t = card.querySelector('.section-title');
-    if (!t) return;
-    const label = t.textContent.replace(/\s+/g, ' ').trim();
-    const d = document.createElement('details');
-    d.className = 'acc';
-    const s = document.createElement('summary');
-    s.innerHTML = '<span class="acc-t">' + esc(label) + '</span>';
-    const body = document.createElement('div');
-    body.className = 'acc-body';
-    while (card.firstChild) body.appendChild(card.firstChild);
-    const dup = body.querySelector('.section-title');
-    if (dup) dup.remove();
-    d.appendChild(s);
-    d.appendChild(body);
-    card.appendChild(d);
-    const def = /الحساب|الصوت|المزامنة/.test(label);
-    d.open = (label in ACC_OPEN) ? ACC_OPEN[label] : def;
-    d.addEventListener('toggle', () => { ACC_OPEN[label] = d.open; });
-  });
 }
 
 /* ---------- شاشة الترحيب والحساب ---------- */
@@ -851,12 +822,10 @@ function paintFull() {
   if (!mail || !box) return;
   const txt = (mail.value || '').trim();
   if (txt && tooWide(mail, txt)) {
-    const brk = esc(txt).replace(/@/g, '@<wbr>');
+    const brk = esc(txt).replace(/\./g, '.<wbr>').replace(/@/g, '@<wbr>');
     box.innerHTML = '<span class="fv-label">البريد كامل:</span><span class="fv-mail" dir="ltr">' + brk + '</span>';
-    try { mail.classList.add('shrink'); } catch (e) {}
   } else {
     box.textContent = '';
-    try { mail.classList.remove('shrink'); } catch (e) {}
   }
 }
 
