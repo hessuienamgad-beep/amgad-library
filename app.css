@@ -329,31 +329,80 @@ main.screen-in{animation:screenIn .18s ease-out}
 .pillstate{text-align:center}
 
 
-/* ===== شاشات الدخول والتسجيل: شكل مرتب زي المواقع الكبيرة، وخط صغير مقروء ===== */
-.gate{padding:16px 12px;gap:14px}
-.gate .hero{gap:8px}
-.gate .logo{width:60px;height:60px;border-radius:18px;font-size:26px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
-.gate h1{font-size:19px;line-height:1.35}
-.gate .lead{font-size:13.5px;line-height:1.6;color:var(--ink-2);max-width:38ch}
-.gate .card{padding:14px 12px;border-radius:16px}
-.gate .field{gap:5px}
-.gate .field label{font-size:13px;font-weight:600}
-.gate input.big-in{min-height:46px;font-size:15px;padding:0 10px;border-radius:12px}
-.gate input.ltr{font-size:14px;padding:0 8px}
-.gate .btn{min-height:44px;font-size:14.5px;border-radius:12px}
-.gate .btn.big{min-height:48px;font-size:16px}
-.gate .small{font-size:13.5px;line-height:1.6}
-.gate .tiny{font-size:12.5px;line-height:1.55}
-.gate #authState{margin:0;color:var(--ink-2)}
-.gate #authState.ready{color:var(--brand)}
-.btn.wait{opacity:.6}
-.gate .fullval{margin:0;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:4px;align-items:baseline}
-.gate .fullval .fv-label{font-size:12.5px}
-.gate .fullval .fv-mail{direction:ltr;text-align:left;unicode-bidi:isolate;white-space:normal;max-width:100%;font-size:12.5px;letter-spacing:0;word-break:normal;overflow-wrap:normal}
-.gate .fullval:empty{display:none}
-
-/* الشاشة الطويلة ماتتقطعش من فوق، والقايمة بتتوسط بأمان */
-.gate{justify-content:flex-start}
+/* ===== شاشات الدخول والتسجيل: مرتبة وخفيفة، وخط صغير مقروء ===== */
+.gate{padding:14px 12px;gap:12px;justify-content:flex-start;background:radial-gradient(120% 80% at 50% 0%, var(--gate1) 0%, var(--gate2) 62%)}
 .gate > :first-child{margin-top:auto}
 .gate > :last-child{margin-bottom:auto}
-.gate .linkbtn{background:transparent;border-color:transparent;color:var(--ink-2);min-height:38px;font-size:13.5px;text-decoration:underline}
+.gate .hero{gap:6px}
+.gate .logo{width:52px;height:52px;border-radius:16px;font-size:22px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.gate h1{font-size:18px;line-height:1.35;letter-spacing:-.2px}
+.gate .lead{font-size:12.5px;line-height:1.55;color:var(--ink-2);max-width:40ch}
+.gate .card{padding:14px 12px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.26)}
+.gate .card.stack{gap:10px}
+.gate .field{gap:4px}
+.gate .field label{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.gate input.big-in{min-height:44px;font-size:15px;padding:0 10px;border-radius:11px}
+.gate input.ltr{font-size:14px;padding:0 8px}
+.gate .btn{min-height:42px;font-size:14px;border-radius:11px}
+.gate .btn.big{min-height:46px;font-size:15.5px;font-weight:700}
+.gate .btn.primary{box-shadow:0 6px 16px rgba(11,107,83,.26)}
+.gate .btn.sm{min-height:40px;font-size:13px;padding:0 12px}
+.gate .small{font-size:12.5px;line-height:1.5}
+.gate .tiny{font-size:12px;line-height:1.45}
+.gate #authState{margin:0;color:var(--ink-2)}
+.gate #authState.ready{color:var(--brand)}
+.gate .linkbtn{background:transparent;border-color:transparent;color:var(--ink-2);min-height:34px;font-size:12.5px;text-decoration:underline;padding:0 8px}
+.gate .links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px}
+.gate .photo-row{gap:10px;align-items:center}
+.gate .photo-row .pv{width:56px;height:56px;border-radius:16px;font-size:22px}
+.btn.wait{opacity:.62}
+.gate .fullval{margin:0;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:4px;align-items:baseline}
+.gate .fullval .fv-label{font-size:12px}
+.gate .fullval .fv-mail{direction:ltr;text-align:left;unicode-bidi:isolate;white-space:normal;max-width:100%;font-size:12px;word-break:normal;overflow-wrap:normal}
+.gate .fullval:empty{display:none}
+
+/* الزرار الأساسي ثابت تحت زي المواقع الكبيرة، والصف بيلف على الشاشات العريضة */
+.gate .authfoot{position:sticky;bottom:0;display:flex;flex-direction:column;gap:8px;padding:8px 0 2px;background:linear-gradient(to top,var(--surface) 72%,rgba(0,0,0,0))}
+@media (min-width:640px){
+  .gate .card.authgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;align-items:start}
+  .gate .card.authgrid .photo-row,.gate .card.authgrid .authfoot{grid-column:1 / -1}
+}
+@media (max-width:480px){
+  .gate{padding:10px 10px;gap:10px}
+  .gate .logo{width:44px;height:44px;border-radius:14px;font-size:18px}
+  .gate h1{font-size:17px}
+  .gate .lead{font-size:12px}
+  .gate .card{padding:12px 10px}
+  .gate input.big-in{min-height:42px}
+  .gate .photo-row .pv{width:44px;height:44px;border-radius:13px;font-size:17px}
+  .gate .btn.sm{min-height:36px;font-size:12.5px;padding:0 10px}
+}
+
+@media (max-width:480px){
+  .gate .lead{display:none}
+  .gate .hero{gap:4px}
+  .gate .card.stack{gap:8px}
+  .gate .photo-row{gap:8px}
+  .gate .photo-row .row{gap:6px}
+  .gate .btn.sm{min-height:32px;font-size:12px;padding:0 9px}
+  .gate .field label{font-size:12px}
+}
+
+@media (min-width:640px){
+  .gate{padding:12px 12px;gap:10px}
+  .gate .hero{flex-direction:row;justify-content:center;align-items:center;gap:10px;text-align:right}
+  .gate .logo{width:44px;height:44px;border-radius:14px;font-size:18px;flex:0 0 auto}
+  .gate .hero h1{font-size:18px}
+  .gate .hero .lead{display:none}
+  .gate .card.stack{gap:8px}
+  .gate .authfoot{padding:6px 0 0}
+}
+
+@media (max-width:480px){
+  .gate .card.stack{gap:6px}
+  .gate input.big-in{min-height:40px}
+  .gate .seg button{min-height:40px}
+  .gate h1{font-size:16px}
+  .gate .photo-row .pv{width:40px;height:40px;font-size:16px}
+  .gate .field{gap:3px}
+}

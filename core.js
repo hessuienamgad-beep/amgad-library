@@ -263,6 +263,8 @@ export function speak(text, opts = {}) {
    مهم: مش بنعيد رسم الشاشة هنا — إعادة الرسم بتمسح أي نتايج بحث أو ملخص ظاهر،
    فبنحط الشريط في مكانه في الصفحة من غير ما نلمس المحتوى */
 export function voiceFail() {
+  /* على شاشات الدخول والتسجيل مفيش أي رسالة صوت، بأي شكل: لا شريط ولا تוסט ولا اهتزاز */
+  if (needsAccount()) { AL._voiceFailQuiet = (AL._voiceFailQuiet || 0) + 1; return; }
   AL.voiceTrouble = 'الصوت مش طالع من الموبايل. اتأكد إن صوت الوسائط مفتوح، وإن فيه صوت عربي متسطب في إعدادات النطق.';
   try { if (AL.N && AL.N.vibrate) AL.N.vibrate(220); } catch (e) {}
   try { toast('الصوت مش شغال'); } catch (e) {}
@@ -844,6 +846,16 @@ export function paintAuth() {
     try { line.classList.toggle('ready', ready); } catch (e) {}
   }
   try { paintFull(); } catch (e) {}
+  /* تلميحات الحقول بتختفي لما الحقل يبقى تمام، عشان الشاشة تلم نفسها */
+  try {
+    const nh = document.getElementById('nameHint');
+    if (nh) {
+      const nm = ((document.getElementById('acctName') || {}).value || '').trim().replace(/\s+/g, ' ');
+      nh.hidden = nm.split(' ').filter(Boolean).length >= 2;
+    }
+    const ph = document.getElementById('passHint');
+    if (ph) ph.hidden = raw('acctPass').length >= 6;
+  } catch (e) {}
   return ready;
 }
 
@@ -875,7 +887,7 @@ function gateWelcome() {
     <div class="hero">
       ${photoHtml('logo', 'أ')}
       <h1>تسجيل الدخول</h1>
-      <p class="lead">ادخل ببريدك وكلمة السر اللي عملت بيهم حسابك.</p>
+      <p class="lead">ببريدك وكلمة السر اللي عملت بيهم حسابك.</p>
     </div>
     <div class="card stack">
       <div class="field"><label for="acctEmail">البريد الإلكتروني</label>
@@ -884,12 +896,16 @@ function gateWelcome() {
       <div class="field"><label for="acctPass">كلمة السر</label>
         <input id="acctPass" class="big-in ltr" type="password" autocomplete="current-password" dir="ltr" placeholder="كلمة السر" value="" /></div>
       <button class="btn wide" data-act="acct:show" aria-pressed="false" aria-label="إظهار كلمة السر">إظهار كلمة السر</button>
-      <p id="authState" role="status" aria-live="polite" class="small"></p>
-      <button class="btn primary wide big" id="authGo" data-act="acct:signin" data-kind="login" aria-disabled="true">تسجيل الدخول</button>
+      <div class="authfoot">
+        <p id="authState" role="status" aria-live="polite" class="small"></p>
+        <button class="btn primary wide big" id="authGo" data-act="acct:signin" data-kind="login" aria-disabled="true">تسجيل الدخول</button>
+      </div>
       <p id="acctMsg" role="status" aria-live="assertive" class="small">${esc(AL.gateMsg || '')}</p>
       <button class="btn wide big" data-act="acct:form" aria-label="إنشاء حساب جديد">إنشاء حساب جديد</button>
-      <button class="btn linkbtn wide" data-act="acct:forgot" aria-label="نسيت كلمة المرور">نسيت كلمة المرور</button>
-      <button class="btn linkbtn wide" data-act="acct:remember">حفظ تسجيل الدخول</button>
+      <div class="links">
+        <button class="btn linkbtn" data-act="acct:forgot" aria-label="نسيت كلمة المرور">نسيت كلمة المرور</button>
+        <button class="btn linkbtn" data-act="acct:remember">حفظ تسجيل الدخول</button>
+      </div>
       <button class="btn ghost wide" data-act="acct:skip" aria-label="استخدام التطبيق من غير حساب، كتبك بتفضل على الجهاز بس">استخدام من غير حساب (على الجهاز بس)</button>
       <p class="muted tiny">من غير حساب، كتبك وملاحظاتك بتفضل على الجهاز ومش بتتزامن مع أي حاجة تانية.</p>
     </div>
@@ -902,9 +918,9 @@ function gateForm() {
     <div class="hero">
       ${photoHtml('logo', 'أ')}
       <h1>إنشاء حساب</h1>
-      <p class="lead">اكتب اسمك الرباعي، وحط صورتك، وبريدك، وكلمة سر. أول ما تضغط «إنشاء حساب» الحساب يتعمل وتدخل على طول.</p>
+      <p class="lead">اسمك، وبريدك، وكلمة سر، وصورتك لو حبيت.</p>
     </div>
-    <div class="card stack">
+    <div class="card stack authgrid">
       <div class="photo-row">
         ${photoHtml('pv', 'أ')}
         <div class="grow stack" style="gap:8px">
@@ -920,13 +936,13 @@ function gateForm() {
       <div class="field"><label for="acctName">الاسم الكامل</label>
         <input id="acctName" class="big-in" type="text" autocomplete="name" placeholder="مثال: أمجد حسين محمد" aria-describedby="nameHint" value="${esc(AL.S.user.name)}" />
         <p class="muted small" id="nameHint" role="status" aria-live="polite">${esc(nameHintText(AL.S.user.name))}</p>
-        <p class="muted tiny">اسم واحد يكفي، وتقدر تكتب لحد أربع أسماء.</p></div>
+        </div>
       <div class="field"><label for="acctEmail">البريد الإلكتروني</label>
         <input id="acctEmail" class="big-in ltr" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="مثال: name@gmail.com" value="${esc(email)}" aria-describedby="mailFull" />
         <p class="tiny fullval" id="mailFull" role="status" aria-live="polite"></p></div>
       <div class="field"><label for="acctPass">كلمة السر</label>
         <input id="acctPass" class="big-in ltr" type="text" autocomplete="new-password" dir="ltr" placeholder="٦ حروف أو أكتر" aria-describedby="passHint" />
-        <p class="muted tiny" id="passHint" role="status" aria-live="polite">كلمة السر ظاهرة عشان تشوف اللي بتكتبه.</p></div>
+        <p class="muted tiny" id="passHint" role="status" aria-live="polite">ظاهرة عشان تشوف اللي بتكتبه.</p></div>
       <button class="btn wide" id="acctShow" data-act="acct:show" aria-pressed="true" aria-label="إخفاء كلمة السر">إخفاء كلمة السر</button>
       <div class="field"><span class="small muted" style="display:block;margin-bottom:6px">انت ولد ولا بنت؟ اختار واحد</span>
         <div class="seg" role="group" aria-label="اختار ولد أو بنت">
@@ -935,10 +951,12 @@ function gateForm() {
         </div>
         <p class="small" id="genderState" role="status" aria-live="polite">${SIGNUP.gender === 'm' ? 'المختار: ولد.' : (SIGNUP.gender === 'f' ? 'المختار: بنت.' : 'لسه مختارش.')}</p>
         </div>
-      <p id="authState" role="status" aria-live="polite" class="small"></p>
-      <button class="btn primary wide big" id="authGo" data-act="acct:save" data-kind="signup" aria-disabled="true">إنشاء حساب</button>
+      <div class="authfoot">
+        <p id="authState" role="status" aria-live="polite" class="small"></p>
+        <button class="btn primary wide big" id="authGo" data-act="acct:save" data-kind="signup" aria-disabled="true">إنشاء حساب</button>
+      </div>
       <p id="acctMsg" role="status" aria-live="assertive" class="small"></p>
-      <button class="btn wide" data-act="acct:back">عندي حساب بالفعل</button>
+      <div class="links"><button class="btn linkbtn" data-act="acct:back">عندي حساب بالفعل</button></div>
     </div>
   </div>`;
 }
@@ -964,7 +982,9 @@ function gateForgot() {
     <div class="card stack">
       ${step === 'email' ? emailBlock : codeBlock}
       <p id="fgtMsg" role="status" aria-live="assertive" class="small"></p>
-      <button class="btn primary wide big" data-act="acct:resetgo">${step === 'email' ? 'ابعتلي رابط الاستعادة' : 'احفظ وادخل'}</button>
+      <div class="authfoot">
+        <button class="btn primary wide big" id="authGo" data-act="acct:resetgo">${step === 'email' ? 'ابعتلي رابط الاستعادة' : 'احفظ وادخل'}</button>
+      </div>
       ${step === 'email' ? '' : '<button class="btn wide" data-act="acct:resend">ابعت الرابط تاني</button>'}
       <button class="btn ghost wide" data-act="acct:back">رجوع لتسجيل الدخول</button>
     </div>
