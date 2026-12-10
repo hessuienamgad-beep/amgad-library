@@ -98,8 +98,15 @@ AL.screens.home = () => {
   const name = AL.S.user.name ? `أهلاً <span>${esc(AL.S.user.name)}</span>` : 'أهلاً بيك';
   const q = (AL.S.seen.libq || '').trim();
   const list = AL.S.books.filter((b) => !q || normalize(b.name).includes(normalize(q)));
+  const heroSub = AL.S.books.length
+    ? 'كتبك جاهزة، اقرأ أو اسمع في أي وقت.'
+    : 'ابدأ برفع أول كتاب، وأنا أقرأه لك بصوت واضح.';
   return `
-  <h2 class="greet">${name}</h2>
+  <div class="homehero">
+    <div class="hh-eyebrow">Amgad Library</div>
+    <h2 class="greet">${name}</h2>
+    <p class="hh-sub">${heroSub}</p>
+  </div>
   <div class="quick">
     <button data-act="book:add">${ICON.plus}<span>أضف كتاب</span></button>
     <button data-act="nav:tools">${ICON.plan}<span>خطة اليوم</span></button>

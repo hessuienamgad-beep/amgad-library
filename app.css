@@ -1,25 +1,25 @@
 /* Amgad Library 4.16 — dark-first, high contrast, Arabic RTL design system */
 :root{
-  --bg:#f5f7f6;
-  --surface:#ffffff;
-  --surface-2:#eef2f0;
-  --ink:#101a17;
-  --ink-2:#4a5a55;
-  --ink-3:#6d7d78;
-  --line:#e2e8e5;
-  --brand:#0b6b53;
-  --brand-2:#0e8a6b;
-  --brand-soft:#e7f4ef;
+  --bg:#f6f2e9;
+  --surface:#fffdf7;
+  --surface-2:#efe9dc;
+  --ink:#17211d;
+  --ink-2:#4b5a54;
+  --ink-3:#6f7d77;
+  --line:#e6dcc9;
+  --brand:#0c6b52;
+  --brand-2:#0f8465;
+  --brand-soft:#e6f2ec;
   --on-brand:#ffffff;
-  --gold:#8a6a25;
+  --gold:#8f6b1f;
   --danger:#a8321f;
   --danger-soft:#fdeeeb;
-  --appbar:rgba(245,247,246,.94);
-  --navbg:rgba(255,255,255,.97);
+  --appbar:rgba(246,242,233,.94);
+  --navbg:rgba(255,253,247,.97);
   --toastbg:#101a17;
   --toastink:#ffffff;
-  --gate1:#eef5f1;
-  --gate2:#f5f7f6;
+  --gate1:#f1ece1;
+  --gate2:#f6f2e9;
   --radius:18px;
   --radius-sm:12px;
   --shadow:0 1px 2px rgba(16,26,23,.05), 0 8px 24px rgba(16,26,23,.05);
@@ -28,26 +28,26 @@
   --font:"Segoe UI","Noto Kufi Arabic","Cairo","Noto Naskh Arabic",Tahoma,system-ui,sans-serif;
 }
 html[data-theme="dark"]{
-  --bg:#070d0c;
-  --surface:#101917;
-  --surface-2:#17231f;
-  --ink:#eef6f3;
-  --ink-2:#c2d3cd;
-  --ink-3:#95aba4;
-  --line:#24352f;
-  --brand:#3dde95;
-  --brand-2:#71f2b4;
-  --brand-soft:#0f2f26;
+  --bg:#07110e;
+  --surface:#0e1a16;
+  --surface-2:#16251f;
+  --ink:#f1f7f4;
+  --ink-2:#c6d6cf;
+  --ink-3:#93a8a0;
+  --line:#22362e;
+  --brand:#48e2a2;
+  --brand-2:#74f4bb;
+  --brand-soft:#103026;
   --on-brand:#04120c;
-  --gold:#ecc97a;
+  --gold:#e9c87c;
   --danger:#ff9382;
   --danger-soft:#341713;
-  --appbar:rgba(7,13,12,.92);
-  --navbg:rgba(10,17,15,.97);
+  --appbar:rgba(7,17,14,.92);
+  --navbg:rgba(10,23,19,.97);
   --toastbg:#eef6f3;
   --toastink:#07110d;
-  --gate1:#0b1a16;
-  --gate2:#070d0c;
+  --gate1:#0c1a15;
+  --gate2:#07110e;
   --shadow:0 1px 2px rgba(0,0,0,.6), 0 12px 32px rgba(0,0,0,.5);
 }
 *{box-sizing:border-box}
@@ -406,3 +406,26 @@ main.screen-in{animation:screenIn .18s ease-out}
   .gate .photo-row .pv{width:40px;height:40px;font-size:16px}
   .gate .field{gap:3px}
 }
+
+/* ===== طبقة الشكل العام: مسافات منتظمة، كروت موحّدة، أزرار باينة إنها أزرار ===== */
+.card{border-radius:16px;box-shadow:0 1px 2px rgba(16,26,23,.05),0 6px 18px rgba(16,26,23,.06)}
+html[data-theme="dark"] .card{box-shadow:0 1px 2px rgba(0,0,0,.55),0 10px 26px rgba(0,0,0,.35)}
+.btn{border-radius:13px;transition:transform .14s ease,background-color .14s ease,box-shadow .14s ease}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:linear-gradient(180deg,var(--brand-2),var(--brand));border-color:transparent;box-shadow:0 6px 16px rgba(12,107,82,.22)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.appbar{padding:12px 16px;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+.quick button{border-radius:16px;transition:transform .14s ease,box-shadow .14s ease}
+.quick button:active{transform:scale(.985)}
+.book{border-radius:16px}
+/* هيرو المكتبة */
+.homehero{background:linear-gradient(155deg,var(--brand-soft) 0%,transparent 72%);border:1px solid var(--line);border-radius:16px;padding:15px 14px 14px;margin-bottom:2px}
+.hh-eyebrow{font-size:11px;letter-spacing:.16em;color:var(--gold);font-weight:800}
+.homehero .greet{font-size:21px;margin-top:3px}
+.hh-sub{margin-top:3px;font-size:13px;color:var(--ink-2);line-height:1.6}
+
+/* مساحة أوسع على الشاشات الكبيرة، وآخر مربع في الشبكة ياخد السطر كله */
+@media (min-width:1100px){ #app{max-width:760px} .nav .inner{max-width:760px} }
+.quick button:last-child:nth-child(odd){grid-column:1 / -1}
+.stack{gap:10px}
+.section-title{margin:6px 0 2px}
