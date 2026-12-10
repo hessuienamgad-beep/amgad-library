@@ -719,6 +719,7 @@ function renderBody() {
   const app = $('#app');
   if (needsAccount()) {
     app.innerHTML = gate();
+    try { bindAuth(); } catch (e) {}
     /* الصوت بيشتغل من أول لحظة: بنقولله هو فين وإيه اللي مطلوب منه، من غير ما يدوس حاجة */
     try {
       const mode = gateMode;
@@ -727,7 +728,7 @@ function renderBody() {
         const line = mode === 'forgot'
           ? 'نسيت كلمة السر. اكتب بريدك، وأنا أبعتلك رابط تغيير كلمة السر.'
           : mode === 'form'
-            ? 'إنشاء حساب جديد. اكتب اسمك وبريدك وكلمة السر، وبعد ما تخلص الصوت هيشتغل لوحده.'
+            ? 'إنشاء حساب جديد. اكتب اسمك وبريدك وكلمة السر، وبعد كده اضغط إنشاء حساب.'
             : 'أهلاً بيك في أمجد ليبراري. سجّل دخولك، أو استخدم التطبيق من غير حساب. الصوت شغال من غير أي إعداد.';
         setTimeout(() => { try { if (needsAccount()) speak(line); } catch (e) {} }, 400);
       }
@@ -785,6 +786,80 @@ function needsAccount() {
   return true;
 }
 
+/* ---------- حالة الزرار الأساسي في الدخول والتسجيل ---------- */
+function authMissing(kind) {
+  const val = (id) => ((document.getElementById(id) || {}).value || '').trim();
+  const raw = (id) => ((document.getElementById(id) || {}).value || '');
+  const miss = [];
+  if (kind === 'signup') {
+    const name = val('acctName').replace(/\s+/g, ' ');
+    if (name.split(' ').filter(Boolean).length < 2) miss.push('الاسم الأول واسم العيلة');
+  }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('acctEmail'))) miss.push('البريد الإلكتروني');
+  const pass = raw('acctPass');
+  if (kind === 'signup') { if (pass.length < 6) miss.push('كلمة سر ٦ حروف أو أكتر'); }
+  else if (!pass) miss.push('كلمة السر');
+  if (kind === 'signup' && SIGNUP.gender !== 'm' && SIGNUP.gender !== 'f') miss.push('ولد ولا بنت');
+  return miss;
+}
+
+/* لو البريد أطول من عرض الحقل (زي الموبايل)، بنعرضه كامل تحته بدل ما يتقطع */
+function tooWide(el, txt) {
+  try {
+    const cs = getComputedStyle(el);
+    const cv = document.createElement('canvas').getContext('2d');
+    cv.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    const w = cv.measureText(txt).width;
+    const inner = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    return w > inner + 1;
+  } catch (e) { return false; }
+}
+function paintFull() {
+  const mail = document.getElementById('acctEmail');
+  const box = document.getElementById('mailFull');
+  if (!mail || !box) return;
+  const txt = (mail.value || '').trim();
+  if (txt && tooWide(mail, txt)) {
+    const brk = esc(txt).replace(/\./g, '.<wbr>').replace(/@/g, '@<wbr>');
+    box.innerHTML = '<span class="fv-label">البريد كامل:</span><span class="fv-mail" dir="ltr">' + brk + '</span>';
+  } else {
+    box.textContent = '';
+  }
+}
+
+/* الزرار بيقول حالته بصراحة: «لسه» أو «تمام»، وبيقول الناقص بالاسم */
+export function paintAuth() {
+  const btn = document.getElementById('authGo');
+  if (!btn) return true;
+  const kind = btn.getAttribute('data-kind') === 'login' ? 'login' : 'signup';
+  const miss = authMissing(kind);
+  const ready = miss.length === 0;
+  try { btn.setAttribute('aria-disabled', ready ? 'false' : 'true'); } catch (e) {}
+  try { btn.classList.toggle('wait', !ready); } catch (e) {}
+  const line = document.getElementById('authState');
+  if (line) {
+    line.textContent = ready
+      ? (kind === 'signup' ? 'تمام، كل حاجة اتكتبت. اضغط إنشاء حساب.' : 'تمام. اضغط تسجيل الدخول.')
+      : 'لسه محتاج: ' + miss.join('، ') + '.';
+    try { line.classList.toggle('ready', ready); } catch (e) {}
+  }
+  try { paintFull(); } catch (e) {}
+  return ready;
+}
+
+function bindAuth() {
+  const btn = document.getElementById('authGo');
+  if (!btn) return;
+  ['acctName', 'acctEmail', 'acctPass'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const upd = () => { try { paintAuth(); } catch (e) {} };
+    el.addEventListener('input', upd);
+    el.addEventListener('change', upd);
+  });
+  try { paintAuth(); } catch (e) {}
+}
+
 function gate() {
   const inner = gateMode === 'forgot' ? gateForgot() : (gateMode === 'form' ? gateForm() : gateWelcome());
   return inner + (AL.helperBar ? AL.helperBar('acct') : '');
@@ -804,15 +879,17 @@ function gateWelcome() {
     </div>
     <div class="card stack">
       <div class="field"><label for="acctEmail">البريد الإلكتروني</label>
-        <input id="acctEmail" class="big-in ltr" type="email" inputmode="email" autocomplete="username" dir="ltr" placeholder="name@gmail.com" value="${esc(email)}" /></div>
+        <input id="acctEmail" class="big-in ltr" type="email" inputmode="email" autocomplete="username" dir="ltr" placeholder="name@gmail.com" value="${esc(email)}" aria-describedby="mailFull" />
+        <p class="tiny fullval" id="mailFull" role="status" aria-live="polite"></p></div>
       <div class="field"><label for="acctPass">كلمة السر</label>
         <input id="acctPass" class="big-in ltr" type="password" autocomplete="current-password" dir="ltr" placeholder="كلمة السر" value="" /></div>
       <button class="btn wide" data-act="acct:show" aria-pressed="false" aria-label="إظهار كلمة السر">إظهار كلمة السر</button>
+      <p id="authState" role="status" aria-live="polite" class="small"></p>
+      <button class="btn primary wide big" id="authGo" data-act="acct:signin" data-kind="login" aria-disabled="true">تسجيل الدخول</button>
       <p id="acctMsg" role="status" aria-live="assertive" class="small">${esc(AL.gateMsg || '')}</p>
-      <button class="btn primary wide big" data-act="acct:signin">تسجيل الدخول</button>
-      <button class="btn wide" data-act="acct:forgot" aria-label="نسيت كلمة المرور">نسيت كلمة المرور</button>
       <button class="btn wide big" data-act="acct:form" aria-label="إنشاء حساب جديد">إنشاء حساب جديد</button>
-      <button class="btn wide" data-act="acct:remember">حفظ تسجيل الدخول</button>
+      <button class="btn linkbtn wide" data-act="acct:forgot" aria-label="نسيت كلمة المرور">نسيت كلمة المرور</button>
+      <button class="btn linkbtn wide" data-act="acct:remember">حفظ تسجيل الدخول</button>
       <button class="btn ghost wide" data-act="acct:skip" aria-label="استخدام التطبيق من غير حساب، كتبك بتفضل على الجهاز بس">استخدام من غير حساب (على الجهاز بس)</button>
       <p class="muted tiny">من غير حساب، كتبك وملاحظاتك بتفضل على الجهاز ومش بتتزامن مع أي حاجة تانية.</p>
     </div>
@@ -845,7 +922,8 @@ function gateForm() {
         <p class="muted small" id="nameHint" role="status" aria-live="polite">${esc(nameHintText(AL.S.user.name))}</p>
         <p class="muted tiny">اسم واحد يكفي، وتقدر تكتب لحد أربع أسماء.</p></div>
       <div class="field"><label for="acctEmail">البريد الإلكتروني</label>
-        <input id="acctEmail" class="big-in ltr" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="مثال: name@gmail.com" value="${esc(email)}" /></div>
+        <input id="acctEmail" class="big-in ltr" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="مثال: name@gmail.com" value="${esc(email)}" aria-describedby="mailFull" />
+        <p class="tiny fullval" id="mailFull" role="status" aria-live="polite"></p></div>
       <div class="field"><label for="acctPass">كلمة السر</label>
         <input id="acctPass" class="big-in ltr" type="text" autocomplete="new-password" dir="ltr" placeholder="٦ حروف أو أكتر" aria-describedby="passHint" />
         <p class="muted tiny" id="passHint" role="status" aria-live="polite">كلمة السر ظاهرة عشان تشوف اللي بتكتبه.</p></div>
@@ -856,9 +934,10 @@ function gateForm() {
           <button class="${SIGNUP.gender === 'f' ? 'on' : ''}" id="acctGf" data-act="acct:g-f" aria-pressed="${SIGNUP.gender === 'f'}" aria-label="بنت — ${SIGNUP.gender === 'f' ? 'مختار' : 'مش مختار'}">بنت</button>
         </div>
         <p class="small" id="genderState" role="status" aria-live="polite">${SIGNUP.gender === 'm' ? 'المختار: ولد.' : (SIGNUP.gender === 'f' ? 'المختار: بنت.' : 'لسه مختارش.')}</p>
-        <p class="muted tiny">بيختار الأصوات اللي تسمعها في الأول، وتقدر تغيّرها بعدين.</p></div>
+        </div>
+      <p id="authState" role="status" aria-live="polite" class="small"></p>
+      <button class="btn primary wide big" id="authGo" data-act="acct:save" data-kind="signup" aria-disabled="true">إنشاء حساب</button>
       <p id="acctMsg" role="status" aria-live="assertive" class="small"></p>
-      <button class="btn primary wide big" data-act="acct:save">إنشاء حساب</button>
       <button class="btn wide" data-act="acct:back">عندي حساب بالفعل</button>
     </div>
   </div>`;
@@ -1117,8 +1196,8 @@ function paintGender() {
   on(f, SIGNUP.gender === 'f', 'بنت');
   if (st) st.textContent = SIGNUP.gender === 'm' ? 'المختار: ولد.' : (SIGNUP.gender === 'f' ? 'المختار: بنت.' : 'لسه مختارش.');
 }
-AL.acts['acct:g-m'] = () => { SIGNUP.gender = 'm'; paintGender(); speak('ولد.'); };
-AL.acts['acct:g-f'] = () => { SIGNUP.gender = 'f'; paintGender(); speak('بنت.'); };
+AL.acts['acct:g-m'] = () => { SIGNUP.gender = 'm'; paintGender(); try { paintAuth(); } catch (e) {} speak('ولد.'); };
+AL.acts['acct:g-f'] = () => { SIGNUP.gender = 'f'; paintGender(); try { paintAuth(); } catch (e) {} speak('بنت.'); };
 
 AL.acts['acct:skip'] = () => {
   AL.S.seen.acct = true;

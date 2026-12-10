@@ -422,12 +422,13 @@ export async function previewVoice(text, voiceName) {
 /* الحصة اليومية خلصت: بنقولها بالكلام والكتابة مرة واحدة، ومعاها طريق الترقية.
    مكانش صح إن الصوت يقع ساكت من غير ما أمجد يعرف السبب. */
 export function quotaNote() {
+  /* على شاشات الدخول والتسجيل مفيش صوت أصلاً، فمفيش رسالة حصة تتقال هناك */
+  if (!AL.signedIn) return false;
   const q = AL.ttsQuota;
   if (!q || !q.daily) return false;
   if (AL.ttsQuotaSaid && AL.ttsQuotaSaid >= q.at) return false;
   AL.ttsQuotaSaid = q.at;
-  const upgrade = AL.signedIn ? ' لو عايز صوت جوجل من غير حد يومي، افتح الإعدادات واشترك.' : '';
-  const msg = 'خلصت حصة صوت جوجل المجانية النهاردة، عشرة طلبات في اليوم. هكمل بصوت تاني عادي.' + upgrade;
+  const msg = 'خلصت حصة صوت جوجل المجانية النهاردة، عشرة طلبات في اليوم. هكمل بصوت تاني عادي. لو عايز صوت جوجل من غير حد يومي، افتح الإعدادات واشترك.';
   AL.lastQuotaNote = msg;
   try { if (AL.N && AL.N.vibrate) AL.N.vibrate(180); } catch (e) {}
   try { toast('حصة صوت جوجل خلصت النهاردة'); } catch (e) {}
