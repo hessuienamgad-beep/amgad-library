@@ -28,7 +28,7 @@ export function defaults() {
     results: [],
     chat: [],
     chats: [],
-    settings: { rate: 1, voice: '', key: '', gemKey: '', theme: 'dark', gemVoice: '', gemGender: '', dialect: 'eg', voiceSource: 'gemini', fbvOn: false, fbvToken: '', engines: ['جوجل', 'بينج', 'دَك دَك جو'] },
+    settings: { rate: 1, fs: 'sm', voice: '', key: '', gemKey: '', theme: 'dark', gemVoice: '', gemGender: '', dialect: 'eg', voiceSource: 'gemini', fbvOn: false, fbvToken: '', engines: ['جوجل', 'بينج', 'دَك دَك جو'] },
     plan: { running: false, left: 25 * 60, mode: 'focus' },
     seen: {},
     acct: { email: '', uid: '', anon: false },
@@ -673,6 +673,11 @@ export function shell() {
   </div></nav>`;
 }
 
+export function applyFs(v) {
+  const f = (v === 'md' || v === 'lg') ? v : 'sm';
+  try { document.documentElement.setAttribute('data-fs', f); } catch (e) {}
+}
+
 export function applyTheme(t) {
   const th = t === 'light' ? 'light' : 'dark';
   try { document.documentElement.setAttribute('data-theme', th); } catch (e) {}
@@ -718,6 +723,7 @@ function renderBody() {
     }
   } catch (e) {}
   applyTheme(AL.S && AL.S.settings ? AL.S.settings.theme : 'dark');
+  applyFs(AL.S && AL.S.settings ? AL.S.settings.fs : 'sm');
   const app = $('#app');
   if (needsAccount()) {
     app.innerHTML = gate();
@@ -745,12 +751,27 @@ function renderBody() {
     main.classList.add('screen-in');
     setTimeout(() => { try { main.classList.remove('screen-in'); } catch (e) {} }, 400);
   }
+  try { if (AL.S.screen === 'settings') headingize(); } catch (e) {}
   if (AL.after[AL.S.screen]) { try { AL.after[AL.S.screen](); } catch (e) {} }
   if (AL.focus) {
     const el = document.getElementById(AL.focus);
     if (el) { el.focus(); if (el.setSelectionRange && el.value) { const n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) {} } }
     AL.focus = '';
   }
+}
+
+/* ---------- عناوين الأقسام كعناوين حقيقية لقارئ الشاشة، من غير ما نقفل أي حاجة ---------- */
+function headingize() {
+  const main = document.getElementById('main');
+  if (!main) return;
+  [...main.querySelectorAll('.section-title')].forEach((t) => {
+    if (t.tagName === 'H2') return;
+    const h = document.createElement('h2');
+    h.className = t.className;
+    if (t.hasAttribute('style')) h.setAttribute('style', t.getAttribute('style'));
+    while (t.firstChild) h.appendChild(t.firstChild);
+    t.replaceWith(h);
+  });
 }
 
 /* ---------- شاشة الترحيب والحساب ---------- */
@@ -822,10 +843,12 @@ function paintFull() {
   if (!mail || !box) return;
   const txt = (mail.value || '').trim();
   if (txt && tooWide(mail, txt)) {
-    const brk = esc(txt).replace(/\./g, '.<wbr>').replace(/@/g, '@<wbr>');
+    const brk = esc(txt).replace(/@/g, '@<wbr>');
     box.innerHTML = '<span class="fv-label">البريد كامل:</span><span class="fv-mail" dir="ltr">' + brk + '</span>';
+    try { mail.classList.add('shrink'); } catch (e) {}
   } else {
     box.textContent = '';
+    try { mail.classList.remove('shrink'); } catch (e) {}
   }
 }
 

@@ -635,6 +635,7 @@ AL.screens.settings = () => {
   const s = AL.S.settings;
   const keySet = (s.key || '').trim().length > 0;
   const dark = s.theme !== 'light';
+  const fs = s.fs || 'sm';
   const vs = voicesList();
   const gemG = VOICE_GENDER[s.gemVoice] || (s.gemGender === 'm' ? 'm' : 'f');
   return `<div class="section-title"><i class="bar"></i>الإعدادات</div>
@@ -691,6 +692,13 @@ AL.screens.settings = () => {
     <div class="seg" style="margin-top:10px">
       <button class="${dark ? 'on' : ''}" data-act="theme:set:dark" aria-pressed="${dark}">داكن</button>
       <button class="${dark ? '' : 'on'}" data-act="theme:set:light" aria-pressed="${!dark}">فاتح</button>
+    </div>
+    <div class="section-title" style="margin:12px 0 0"><i class="bar"></i>حجم الخط</div>
+    <p class="muted small">الخط افتراضيًا صغير عشان تشوف حاجات أكتر في الشاشة. كبّره من هنا لو حسيته صغير.</p>
+    <div class="seg" style="margin-top:8px" role="group" aria-label="حجم الخط">
+      <button class="${fs === 'sm' ? 'on' : ''}" data-act="font:set:sm" aria-pressed="${fs === 'sm'}" aria-label="حجم الخط صغير">صغير</button>
+      <button class="${fs === 'md' ? 'on' : ''}" data-act="font:set:md" aria-pressed="${fs === 'md'}" aria-label="حجم الخط عادي">عادي</button>
+      <button class="${fs === 'lg' ? 'on' : ''}" data-act="font:set:lg" aria-pressed="${fs === 'lg'}" aria-label="حجم الخط كبير">كبير</button>
     </div>
   </div>
 
@@ -906,6 +914,18 @@ AL.acts['app:share'] = () => {
 AL.acts['set:name'] = () => {
   const v = ($('#setName').value || '').trim();
   AL.S.user.name = v; AL.S.seen.entered = true; AL.S.user.updatedAt = Date.now(); save(); toast('اتحفظ'); render();
+};
+
+AL.acts['font:set'] = (v) => {
+  const f = (v === 'md' || v === 'lg') ? v : 'sm';
+  AL.S.settings.fs = f;
+  AL.S.settings.updatedAt = Date.now();
+  save();
+  if (AL.applyFs) AL.applyFs(f);
+  render();
+  const msg = f === 'sm' ? 'الخط صغير' : (f === 'md' ? 'الخط عادي' : 'الخط كبير');
+  toast(msg);
+  speak(msg);
 };
 
 AL.acts['theme:set'] = (v) => {
